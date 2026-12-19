@@ -26,13 +26,16 @@ optionally you can set GRIDSCALE_PROJECT
 
 ### Publish the image to docker.hub
 ```
-docker build -t welante/pipelines-gscloud:v0.13.2 --build-arg="KUBE_VERSION=1.28.1" --build-arg="GSCLOUD_VERSION=0.13.2" .
-docker tag welante/pipelines-gscloud:v0.13.2 welante/pipelines-gscloud:latest
-docker push welante/pipelines-gscloud:v0.13.2
+docker build -t welante/pipelines-gscloud:v0.13.3 --build-arg="KUBE_VERSION=1.28.1" --build-arg="GSCLOUD_VERSION=0.13.2" .
+docker tag welante/pipelines-gscloud:v0.13.3 welante/pipelines-gscloud:latest
+docker push welante/pipelines-gscloud:v0.13.3
 docker push welante/pipelines-gscloud:latest
 ```
 
 ## Versions
+
+### v0.13.3 ###
+pin Helm v3.22.2 (`golang.org/x/crypto` v0.57.0) and Alpine 3.22
 
 ### v0.13.2 ###
 fixed gscloud kubeconfig returned invalid yaml

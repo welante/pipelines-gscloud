@@ -1,4 +1,4 @@
-FROM alpine:3.16
+FROM alpine:3.22
 LABEL maintainer="welante GmbH <it@welante.ch>"
 
 # run time
@@ -20,17 +20,25 @@ ENV KUBE_VERSION=$KUBE_VERSION
 ARG GSCLOUD_VERSION
 ENV GSCLOUD_VERSION=$GSCLOUD_VERSION
 
-RUN apk add --update --no-cache ca-certificates openssl bash \
-  && apk add --update --no-cache -t deps curl unzip
+ARG HELM_VERSION=3.22.2
+ARG HELM_SHA256=ceb5ab7ba9f8e973a79c23fe68b5932dbf4f943cb2de0679aaf54e68794a9ffd
+
+RUN apk add --no-cache ca-certificates openssl bash \
+  && apk add --no-cache -t deps curl unzip tar
 
 # install kubectl
-RUN curl -L https://dl.k8s.io/release/v${KUBE_VERSION}/bin/linux/amd64/kubectl -o /usr/local/bin/kubectl \
+RUN curl -fsSL "https://dl.k8s.io/release/v${KUBE_VERSION}/bin/linux/amd64/kubectl" -o /usr/local/bin/kubectl \
   && chmod +x /usr/local/bin/kubectl
 
 # install helm
-RUN curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+RUN curl -fsSL -o /tmp/helm.tgz "https://get.helm.sh/helm-v${HELM_VERSION}-linux-amd64.tar.gz" \
+  && echo "${HELM_SHA256}  /tmp/helm.tgz" | sha256sum -c - \
+  && tar -xzf /tmp/helm.tgz -C /tmp \
+  && mv /tmp/linux-amd64/helm /usr/local/bin/helm \
+  && chmod +x /usr/local/bin/helm \
+  && rm -rf /tmp/helm.tgz /tmp/linux-amd64
 
-RUN curl -L https://github.com/gridscale/gscloud/releases/download/v${GSCLOUD_VERSION}/gscloud_${GSCLOUD_VERSION}_linux_amd64.zip -o /tmp/gscloud.zip \
+RUN curl -fsSL "https://github.com/gridscale/gscloud/releases/download/v${GSCLOUD_VERSION}/gscloud_${GSCLOUD_VERSION}_linux_amd64.zip" -o /tmp/gscloud.zip \
   && unzip /tmp/gscloud.zip -d /tmp/ \
   && mv /tmp/gscloud /usr/local/bin/gscloud \
   && chmod +x /usr/local/bin/gscloud \
